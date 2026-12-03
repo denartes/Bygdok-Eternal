@@ -83,8 +83,8 @@ fun RealmGoldText(
             style = TextStyle(
                 shadow = Shadow(
                     color = Color(0xFF54240B),
-                    offset = Offset(0f, 2f * scale),
-                    blurRadius = 2.5f * scale
+                    offset = Offset(0f, 4f * scale),
+                    blurRadius = 5f * scale
                 )
             )
         )
@@ -100,12 +100,12 @@ fun RealmGoldText(
 }
 
 private fun Modifier.burnShadow(scale: Float): Modifier = drawWithCache {
-    val padding = 8f * scale
+    val padding = 16f * scale
     val bounds = Rect(-padding, -padding, size.width + padding, size.height + padding)
     val burn = Paint().apply { blendMode = BlendMode.ColorBurn }
     onDrawWithContent {
         drawIntoCanvas { canvas ->
-            repeat(2) {
+            repeat(4) {
                 canvas.saveLayer(bounds, burn)
                 drawContent()
                 canvas.restore()
