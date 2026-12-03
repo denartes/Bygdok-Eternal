@@ -791,7 +791,11 @@ private fun OverviewPanel(
                 }
                 Box(
                     modifier = Modifier.fillMaxSize().background(
-                        Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000)))
+                        Brush.verticalGradient(
+                            0.0f to Color.Transparent,
+                            0.75f to Color.Transparent,
+                            1.0f to Color(0xCC000000)
+                        )
                     )
                 )
                 val currentEra = era
