@@ -112,6 +112,20 @@ namespace
     }
 }
 
+// Report whether the configured armor-tier rules permit this appearance category for a target.
+bool TransmogRules_IsArmorTypePermitted(Player const* player, uint32 targetSubClass, uint32 appearanceSubClass)
+{
+    if (sTransmog->AllowMixedArmorTypes)
+        return true;
+
+    if (!TransmogRules_IsTieredArmorSubclass(targetSubClass) ||
+        !TransmogRules_IsTieredArmorSubclass(appearanceSubClass))
+        return false;
+
+    return targetSubClass == appearanceSubClass ||
+        (sTransmog->AllowLowerTiers && TransmogRules_TierAvailable(player, appearanceSubClass));
+}
+
 // Combine general item rules with the configured mismatch exceptions.
 bool TransmogRules_CanTransmogrifyItemWithItem(Player const* player, ItemTemplate const* target, ItemTemplate const* source)
 {

@@ -119,11 +119,62 @@ namespace TransmogAddon
     }
 
 // Send one slot in bounded chunks because appearance lists can be large.
+    // Keep this metadata limited to slots exposed by the addon armor filter.
+    bool IsArmorTypeDropdownSlot(uint8 slot)
+    {
+        switch (slot)
+        {
+            case EQUIPMENT_SLOT_HEAD:
+            case EQUIPMENT_SLOT_SHOULDERS:
+            case EQUIPMENT_SLOT_CHEST:
+            case EQUIPMENT_SLOT_WRISTS:
+            case EQUIPMENT_SLOT_HANDS:
+            case EQUIPMENT_SLOT_WAIST:
+            case EQUIPMENT_SLOT_LEGS:
+            case EQUIPMENT_SLOT_FEET:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    void SendArmorTypeOptions(Player* player, uint8 slot, ItemTemplate const* targetTemplate)
+    {
+        if (!IsArmorTypeDropdownSlot(slot))
+            return;
+
+        uint32 highest = ITEM_SUBCLASS_ARMOR_CLOTH;
+        TransmogRules_GetHighestArmorTier(player, highest);
+
+        uint32 options = 0;
+        if (targetTemplate && targetTemplate->Class == ITEM_CLASS_ARMOR &&
+            TransmogRules_IsTieredArmorSubclass(targetTemplate->SubClass))
+        {
+            constexpr uint32 armorTypes[] =
+            {
+                ITEM_SUBCLASS_ARMOR_PLATE,
+                ITEM_SUBCLASS_ARMOR_MAIL,
+                ITEM_SUBCLASS_ARMOR_LEATHER,
+                ITEM_SUBCLASS_ARMOR_CLOTH
+            };
+            for (uint32 armorType : armorTypes)
+            {
+                if (TransmogRules_IsArmorTypePermitted(player, targetTemplate->SubClass, armorType))
+                    options |= 1u << armorType;
+            }
+        }
+
+        SendToClient(player, "ArmorTypeOptions:" + std::to_string(uint32(slot)) + ":" +
+            std::to_string(highest) + ":" + std::to_string(options));
+    }
+
     void SendAvailableForSlot(Player* player, uint8 slot)
     {
         Item* targetItem = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
         ItemTemplate const* targetTemplate = targetItem ? targetItem->GetTemplate() : nullptr;
         uint32 bucket = targetTemplate ? uint32(targetTemplate->Class) + uint32(targetTemplate->SubClass) : 0;
+
+        SendArmorTypeOptions(player, slot, targetTemplate);
 
         std::vector<ItemTemplate const*> appearances = Transmog::GetValidAppearances(player, targetTemplate);
         uint32 amount = static_cast<uint32>(appearances.size());

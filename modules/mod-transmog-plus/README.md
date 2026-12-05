@@ -33,6 +33,13 @@ Known addon issues:
 Addon installation (optional): copy the `addon/Transmog/` folder to your client's
 `Interface/AddOns/` directory.
 
+When updating, replace the complete addon, including `transmog.toc` and all
+files under `features/`, then fully exit and restart the game. A UI reload alone
+is not sufficient after changing the TOC file list. If the addon reports that
+`ReceiveArmorTypeOptions` is nil, check that `features/armor_type_filter.lua`
+was copied and is listed in the installed TOC. If both are present, inspect the
+first startup Lua error for a module-loading failure.
+
 For collection-aware item tooltips, install the separate
 [`BygdokTransmogTips`](../../client-addons/BygdokTransmogTips/README.md) addon
 and disable the old `transmogTip` addon. It requires this updated server module.

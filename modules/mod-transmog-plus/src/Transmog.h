@@ -157,6 +157,8 @@ public:
 
 bool TransmogRules_IsArmorSlot(uint8 slot);
 bool TransmogRules_IsArmorProficiencySpell(uint32 spellId);
+bool TransmogRules_GetHighestArmorTier(Player const* player, uint32& highest);
+bool TransmogRules_IsArmorTypePermitted(Player const* player, uint32 targetSubClass, uint32 appearanceSubClass);
 bool TransmogRules_IsAllowed(uint32 entry);
 bool TransmogRules_IsValidOffhandArmor(uint32 subClass, uint32 invType);
 bool TransmogRules_IsTieredArmorSubclass(uint32 subClass);

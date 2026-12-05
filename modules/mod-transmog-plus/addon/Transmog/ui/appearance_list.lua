@@ -2,6 +2,24 @@ local Transmog = _G.Transmog
 local TransmogFrame_Find = string.find
 local TransmogFrame_ToNumber = tonumber
 
+local ARMOR_TYPE_BY_NAME = {
+    ["Cloth"] = 1,
+    ["Tela"] = 1,
+    ["Leather"] = 2,
+    ["Cuero"] = 2,
+    ["Mail"] = 3,
+    ["Malla"] = 3,
+    ["Plate"] = 4,
+    ["Placas"] = 4
+}
+
+local function getArmorType(itemClass, itemSubclass)
+    if itemClass == "Armor" or itemClass == "Armadura" then
+        return ARMOR_TYPE_BY_NAME[itemSubclass]
+    end
+    return nil
+end
+
 -- Updates the collection progress bar with collected count.
 function Transmog:setProgressBar(collected, possible)
 	TransmogFrameCollectedCollectedStatus:SetText("Collected: " .. collected)
@@ -83,6 +101,7 @@ function Transmog:prepareAvailableTransmogs(slot, itemClass)
                 ['quality'] = quality,
                 ['t1'] = class,
                 ['t2'] = subclass,
+                ['armor_type'] = getArmorType(class, subclass),
                 ['equip_slot'] = inv_type,
                 ['tex'] = tex,
                 ['itemLink'] = eqItemLink
@@ -112,18 +131,41 @@ end
 -- Renders the grid of transmog item buttons for the currently selected slot.
 function Transmog:renderAvailableTransmogs(slot, itemClass)
 
-	twfdebug("renderAvailableTransmogs slot: " .. slot .. " itemClass: " .. itemClass)
+    itemClass = itemClass or self.currentTransmogItemClass
+    if not slot or not itemClass or not self.transmogDataFromServer[slot] or
+        not self.transmogDataFromServer[slot][itemClass] or
+        not self.availableTransmogItems[slot] or
+        not self.availableTransmogItems[slot][itemClass] then
+        return
+    end
 
-	if not self.transmogDataFromServer[slot] then
-		return
-	end
+	twfdebug("renderAvailableTransmogs slot: " .. slot .. " itemClass: " .. itemClass)
 
     self:hideItems(true)
     self:hideItemBorders()
+    TransmogFrameNoTransmogs:Hide()
+
+    local availableItems = self.availableTransmogItems[slot][itemClass]
+    local displayItems = {}
+    for _, item in ipairs(availableItems) do
+        if self.currentArmorType == 0 or item.armor_type == self.currentArmorType then
+            table.insert(displayItems, item)
+        end
+    end
 
 	self:setProgressBar(self:tableSize(self.transmogDataFromServer[slot][itemClass]), self.numTransmogs[slot][itemClass])
-    if self:tableSize(self.transmogDataFromServer[slot][itemClass]) == 0 then
+
+    if #displayItems == 0 and self.currentArmorType ~= 0 then
+        TransmogFrameNoTransmogs:SetText("No collected appearances are available for this armour type.")
         TransmogFrameNoTransmogs:Show()
+    elseif self:tableSize(self.transmogDataFromServer[slot][itemClass]) == 0 then
+        TransmogFrameNoTransmogs:SetText("You have yet to uncover any kind of appearance for this item. \nThe appearance will unlock after you equip the item.")
+        TransmogFrameNoTransmogs:Show()
+    end
+
+    self.totalPages = math.max(1, self:ceil(#displayItems / self.ipp))
+    if self.currentPage > self.totalPages then
+        self.currentPage = self.totalPages
     end
 
     local index = 0
@@ -131,7 +173,7 @@ function Transmog:renderAvailableTransmogs(slot, itemClass)
     local col = 0
     local itemIndex = 1
 
-    for _, item in ipairs(self.availableTransmogItems[slot][itemClass]) do
+    for _, item in ipairs(displayItems) do
 
         if index >= (self.currentPage - 1) * self.ipp and index < self.currentPage * self.ipp then
 
@@ -380,8 +422,6 @@ function Transmog:renderAvailableTransmogs(slot, itemClass)
         index = index + 1
     end
 
-    self.totalPages = self:ceil(self:tableSize(self.availableTransmogItems[slot][itemClass]) / self.ipp)
-
     TransmogFramePageText:SetText("Page " .. self.currentPage .. "/" .. self.totalPages)
 
     if self.currentPage == 1 then
@@ -390,7 +430,7 @@ function Transmog:renderAvailableTransmogs(slot, itemClass)
         TransmogFrameLeftArrow:Enable()
     end
 
-    if self.currentPage == self.totalPages or self:tableSize(self.availableTransmogItems[slot][itemClass]) < self.ipp then
+    if self.currentPage == self.totalPages or #displayItems < self.ipp then
         TransmogFrameRightArrow:Disable()
     else
         TransmogFrameRightArrow:Enable()

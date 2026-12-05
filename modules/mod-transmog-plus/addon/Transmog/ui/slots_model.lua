@@ -214,6 +214,7 @@ function selectTransmogSlot(InventorySlotId, slotName)
         Transmog.currentTransmogSlotName = nil
         Transmog.currentTransmogSlot = nil
 		Transmog.currentTransmogItemClass = nil
+        Transmog:SetArmorTypeSlot(nil)
         return true
     end
 
@@ -227,6 +228,7 @@ function selectTransmogSlot(InventorySlotId, slotName)
     Transmog.currentPage = 1
     Transmog.currentTransmogSlotName = slotName
     Transmog.currentTransmogSlot = InventorySlotId
+    Transmog:SetArmorTypeSlot(InventorySlotId)
 
     if not GetInventoryItemLink('player', Transmog.currentTransmogSlot) then
         selectTransmogSlot(-1)
@@ -256,9 +258,9 @@ end
 
 -- Navigates between pages of transmog options or outfit tabs.
 function Transmog_ChangePage(dir)
-    Transmog.currentPage = Transmog.currentPage + dir
+    Transmog.currentPage = math.max(1, Transmog.currentPage + dir)
     if Transmog.tab == 'items' then
-        Transmog:renderAvailableTransmogs(Transmog.currentTransmogSlot)
+        Transmog:renderAvailableTransmogs(Transmog.currentTransmogSlot, Transmog.currentTransmogItemClass)
     else
         Transmog_switchTab(Transmog.tab)
     end

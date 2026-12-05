@@ -9,6 +9,7 @@ core\logging.lua
 core\helpers.lua
 features\item_cache.lua
 features\addon_protocol.lua
+features\armor_type_filter.lua
 features\apply_transmog.lua
 features\outfits.lua
 features\slash_commands.lua
