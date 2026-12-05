@@ -621,6 +621,18 @@
                         </Anchor>
                     </Anchors>
                 </FontString>
+                <FontString name="$parentArmorTypeLabel" hidden="true" inherits="GameFontHighlightSmall" text="Armour Type:">
+                    <Size>
+                        <AbsDimension x="80" y="14"/>
+                    </Size>
+                    <Anchors>
+                        <Anchor point="TOPLEFT">
+                            <Offset>
+                                <AbsDimension x="250" y="-80"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
                 <FontString name="$parentCurrencyText" inherits="GameFontNormal" justifyH="CENTER" text="0" hidden="true">
                     <Size>
                         <AbsDimension x="100" y="14"/>
@@ -660,6 +672,15 @@
                         GameTooltip:Hide();
                     </OnLeave>
                 </Scripts>
+            </Button>
+            <Button name="$parentArmorType" inherits="UIDropDownMenuTemplate">
+                <Anchors>
+                    <Anchor point="TOPLEFT">
+                        <Offset>
+                            <AbsDimension x="325" y="-72"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
             </Button>
             <Button name="$parentSaveOutfit" inherits="UIPanelButtonTemplate2" text="Save" topLevel="true">
                 <Size>

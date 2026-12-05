@@ -1,1 +1,0 @@
-Suspend and resume raids across multiple play sessions, preserving the raid roster, boss progression, cleared trash and raid location.

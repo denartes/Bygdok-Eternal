@@ -22,6 +22,11 @@ function Transmog_OnLoad()
 
     UIDropDownMenu_Initialize(TransmogFrameOutfits, OutfitsDropDown_Initialize);
     UIDropDownMenu_SetWidth(TransmogFrameOutfits, 123);
+    UIDropDownMenu_Initialize(TransmogFrameArmorType, ArmorTypeFilter_Initialize);
+    UIDropDownMenu_SetWidth(TransmogFrameArmorType, 120);
+    UIDropDownMenu_SetText(TransmogFrameArmorType, "All Armour Types")
+    TransmogFrameArmorType:Hide()
+    TransmogFrameArmorTypeLabel:Hide()
     TransmogFrameSaveOutfit:Disable()
     TransmogFrameDeleteOutfit:Disable()
     UIDropDownMenu_SetText(TransmogFrameOutfits, "Outfits")

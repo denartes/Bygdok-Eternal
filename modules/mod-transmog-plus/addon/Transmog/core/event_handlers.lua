@@ -89,6 +89,17 @@ Transmog:SetScript("OnEvent", function()
 					return
 				end
 
+				if TransmogFrame_Find(message, "ArmorTypeOptions", 1, true) then
+					local ex = TransmogFrame_Explode(message, ":")
+					local slot = TransmogFrame_ToNumber(ex[2])
+					local highest = TransmogFrame_ToNumber(ex[3])
+					local options = TransmogFrame_ToNumber(ex[4])
+					if slot and highest and options then
+						Transmog:ReceiveArmorTypeOptions(slot + 1, highest, options)
+					end
+					return
+				end
+
 				if TransmogFrame_Find(message, "AvailableTransmogs", 1, true) then
 
 					-- Format: AvailableTransmogs:slot:class+subclass:amount:start|id1:id2:...|end

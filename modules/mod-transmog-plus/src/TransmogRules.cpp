@@ -71,6 +71,12 @@ bool TransmogRules_IsTieredArmorSubclass(uint32 subClass)
 
 bool TransmogRules_GetHighestArmorTier(Player const* player, uint32& highest)
 {
+    if (!player)
+    {
+        highest = ITEM_SUBCLASS_ARMOR_CLOTH;
+        return false;
+    }
+
     for (int i = 0; i < 4; ++i)
     {
         if (player->HasSpell(ArmorSpellIds[i]))
